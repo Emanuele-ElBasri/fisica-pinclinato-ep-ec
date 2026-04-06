@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano Inclinato & Energia - Corso di Fisica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+        *{margin:0;padding:0;box-sizing:border-box;}
+
+        body {
+            font-family:'Courier Prime','Courier New',monospace;
+            background:
+                radial-gradient(circle at 15% 20%,rgba(101,67,33,.15) 0%,transparent 40%),
+                radial-gradient(circle at 85% 80%,rgba(101,67,33,.12) 0%,transparent 40%),
+                radial-gradient(circle at 50% 50%,rgba(139,90,43,.05) 0%,transparent 60%),
+                linear-gradient(135deg,#f4e4c1 0%,#e8d4b0 25%,#d9bc8c 50%,#e8d4b0 75%,#f4e4c1 100%);
+            min-height:100vh; padding:20px; overflow-x:hidden; position:relative;
+        }
+        body::before{
+            content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+            background-image:
+                repeating-linear-gradient(0deg,transparent,transparent 1px,rgba(101,67,33,.03) 1px,rgba(101,67,33,.03) 2px),
+                repeating-linear-gradient(90deg,transparent,transparent 1px,rgba(101,67,33,.02) 1px,rgba(101,67,33,.02) 2px);
+        }
+        .gear{position:fixed;color:rgba(139,90,43,.15);font-size:120px;animation:rotate 20s linear infinite;pointer-events:none;z-index:0;}
+        .gear1{top:5%;left:3%;animation-duration:25s;}
+        .gear2{top:60%;right:5%;font-size:150px;animation-duration:30s;animation-direction:reverse;}
+        .gear3{bottom:10%;left:8%;font-size:90px;animation-duration:20s;animation-direction:reverse;}
+        .gear4{top:30%;right:15%;font-size:70px;animation-duration:18s;}
+        @keyframes rotate{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+        .container{
+            max-width:950px; margin:40px auto;
+            background:linear-gradient(135deg,rgba(232,212,176,.97),rgba(217,188,140,.97));
+            border:6px solid #8b5a2b;
+            box-shadow:0 0 0 2px #654321,0 0 0 4px #8b5a2b,0 20px 50px rgba(0,0,0,.4),
+                       inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 100px rgba(139,90,43,.08);
+            padding:48px 40px; position:relative; z-index:1;
+        }
+        .rivet{position:absolute;width:16px;height:16px;background:radial-gradient(circle,#8b6914,#5d4610);border-radius:50%;border:2px solid #654321;box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.3);}
+        .rivet-tl{top:25px;left:25px;} .rivet-tr{top:25px;right:25px;}
+        .rivet-bl{bottom:25px;left:25px;} .rivet-br{bottom:25px;right:25px;}
+        .metal-strip{position:absolute;background:linear-gradient(90deg,#8b6914,#b8860b,#8b6914);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.5);}
+        .metal-strip-top{top:0;left:0;right:0;height:6px;}
+        .metal-strip-bottom{bottom:0;left:0;right:0;height:6px;}
+
+        header{text-align:center;margin-bottom:28px;padding-bottom:22px;border-bottom:4px solid #8b5a2b;}
+        h1{font-family:'IM Fell English',serif;font-size:2.4em;color:#4a3020;text-shadow:2px 2px 4px rgba(0,0,0,.2);font-style:italic;letter-spacing:2px;}
+        h1::before{content:'⚙ ';font-style:normal;color:#8b5a2b;}
+        h1::after{content:' ⚙';font-style:normal;color:#8b5a2b;}
+        .subtitle{font-size:1em;color:#6d4a2a;font-style:italic;margin-top:7px;}
+
+        /* ── MAPPA ── */
+        .map-wrap{margin-bottom:20px;}
+        .map-label{font-size:.8em;color:#6d4a2a;text-align:center;margin-bottom:7px;letter-spacing:1px;text-transform:uppercase;}
+        .map-dots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+        .map-dot{width:38px;height:38px;border-radius:50%;border:3px solid #8b5a2b;background:rgba(255,248,230,.6);display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:.85em;color:#4a3020;cursor:pointer;transition:all .2s;box-shadow:0 2px 6px rgba(0,0,0,.15);}
+        .map-dot:hover{transform:scale(1.12);background:rgba(212,165,32,.2);}
+        .map-dot.current{background:linear-gradient(135deg,#d4a520,#b8860b);color:#f4e4c1;border-color:#654321;box-shadow:0 0 10px rgba(212,165,32,.5);}
+        .map-dot.done-ok{background:rgba(76,175,80,.3);border-color:#4caf50;}
+        .map-dot.done-partial{background:rgba(255,165,0,.3);border-color:#e08c00;}
+        .map-dot.done-ko{background:rgba(244,67,54,.2);border-color:#f44336;}
+        .map-dot.skipped{background:rgba(139,90,43,.1);border-color:#a0774a;color:#8b5a2b;font-style:italic;}
+
+        /* ── SCOREBOARD ── */
+        .scoreboard{display:flex;justify-content:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+        .score-box{background:rgba(139,90,43,.12);border:3px solid #8b5a2b;border-radius:8px;padding:7px 16px;text-align:center;}
+        .score-label{font-size:.76em;color:#6d4a2a;text-transform:uppercase;letter-spacing:1px;}
+        .score-value{font-family:'IM Fell English',serif;font-size:1.7em;color:#4a3020;}
+
+        /* ── PROGRESS ── */
+        .progress-wrap{margin-bottom:20px;}
+        .progress-label{font-size:.85em;color:#6d4a2a;margin-bottom:5px;text-align:center;}
+        .progress-bar-bg{background:rgba(139,90,43,.15);border:2px solid #a0774a;border-radius:10px;height:12px;overflow:hidden;}
+        .progress-bar-fill{height:100%;background:linear-gradient(90deg,#8b5a2b,#d4a520);border-radius:10px;transition:width .5s ease;width:0%;}
+
+        /* ── SVG DIAGRAM ── */
+        .diagram-wrap{
+            background:linear-gradient(135deg,rgba(255,248,230,.8),rgba(245,235,210,.8));
+            border:4px solid #8b5a2b; border-radius:8px; padding:16px;
+            margin-bottom:20px;
+            box-shadow:inset 0 2px 10px rgba(0,0,0,.08),0 4px 15px rgba(0,0,0,.12);
+        }
+        #inclined-svg{width:100%;height:auto;display:block;}
+
+        /* ── DATI SCENARIO ── */
+        .data-box{
+            background:rgba(139,90,43,.1); border:3px solid #8b5a2b;
+            border-radius:8px; padding:16px 20px; margin-bottom:20px;
+        }
+        .data-title{font-family:'IM Fell English',serif;font-size:1.1em;color:#4a3020;margin-bottom:10px;border-bottom:2px solid #a0774a;padding-bottom:6px;}
+        .data-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+        .data-item{background:rgba(255,248,230,.7);border:2px solid #a0774a;border-radius:6px;padding:7px 12px;font-size:.95em;color:#4a3020;}
+        .data-key{font-weight:bold;color:#6d4a2a;}
+        .data-target{background:rgba(212,165,32,.15);border-color:#d4a520;}
+
+        /* ── STEPS ── */
+        .step-block{margin-bottom:18px;}
+        .step-label{font-family:'IM Fell English',serif;font-size:1.08em;color:#4a3020;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid #a0774a;}
+        .step-label span{font-size:.8em;color:#8b5a2b;font-style:italic;}
+
+        .hint-box{background:rgba(139,90,43,.08);border:2px dashed #a0774a;border-radius:6px;padding:10px 14px;margin-bottom:10px;font-size:.93em;color:#5d4610;line-height:1.6;}
+        .hint-box strong{color:#4a3020;}
+
+        .formula-display{background:rgba(139,90,43,.12);border:2px solid #8b5a2b;border-radius:6px;padding:8px 14px;font-family:'Courier Prime',monospace;font-size:1em;color:#4a3020;font-weight:bold;display:inline-block;margin-bottom:8px;}
+
+        .input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+        .num-input{font-family:'Courier Prime',monospace;font-size:1em;padding:8px 12px;background:rgba(255,248,230,.9);border:3px solid #8b5a2b;border-radius:6px;color:#4a3020;width:120px;text-align:center;}
+        .num-input:focus{outline:none;border-color:#d4a520;box-shadow:0 0 8px rgba(212,165,32,.4);}
+        .num-input:disabled{background:rgba(200,185,160,.4);color:#8b5a2b;}
+        .unit-label{color:#6d4a2a;font-style:italic;font-size:.95em;}
+        .check-btn{font-family:'Special Elite',monospace;font-size:.93em;padding:9px 16px;background:linear-gradient(135deg,#8b5a2b,#654321);border:3px solid #4a3020;border-radius:6px;color:#f4e4c1;cursor:pointer;transition:all .2s;}
+        .check-btn:hover{transform:translateY(-2px);opacity:.9;}
+        .check-btn:disabled{opacity:.4;cursor:default;transform:none;}
+
+        .feedback-box{margin-top:10px;padding:11px 16px;border-radius:6px;font-size:.93em;display:none;line-height:1.6;}
+        .feedback-box.success{background:rgba(76,175,80,.15);border:2px solid #4caf50;color:#1a5e20;}
+        .feedback-box.error{background:rgba(244,67,54,.12);border:2px solid #f44336;color:#c62828;}
+
+        /* step 2 locked until step 1 done */
+        .step-block.locked{opacity:.45;pointer-events:none;}
+
+        /* ── NAV ── */
+        .nav-bar{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap;}
+        .nav-btn{font-family:'Special Elite',monospace;font-size:.97em;padding:11px 20px;border:3px solid #4a3020;border-radius:8px;cursor:pointer;transition:all .2s;box-shadow:0 3px 8px rgba(0,0,0,.18);}
+        .nav-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 12px rgba(0,0,0,.25);}
+        .nav-btn:disabled{opacity:.3;cursor:default;transform:none;}
+        .btn-prev{background:linear-gradient(135deg,rgba(232,212,176,.9),rgba(200,175,130,.9));color:#4a3020;}
+        .btn-skip{background:linear-gradient(135deg,rgba(160,119,74,.4),rgba(139,90,43,.4));color:#4a3020;}
+        .btn-next{background:linear-gradient(135deg,#8b5a2b,#654321);color:#f4e4c1;}
+        .btn-finish{background:linear-gradient(135deg,#3a6e15,#275010);color:#f4e4c1;}
+        .skip-note{font-size:.78em;color:#8b5a2b;font-style:italic;text-align:center;flex:1 1 100%;min-height:1.2em;}
+
+        /* ── FINALE ── */
+        #final-screen{display:none;text-align:center;padding:10px;}
+        .final-title{font-family:'IM Fell English',serif;font-size:2em;color:#4a3020;margin-bottom:14px;font-style:italic;}
+        .final-score{font-size:3.5em;color:#8b5a2b;font-family:'IM Fell English',serif;margin:14px 0;}
+        .final-msg{font-size:1.05em;color:#4a3020;line-height:1.8;max-width:560px;margin:0 auto 22px;}
+        .results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:16px 0;text-align:left;}
+        .result-item{background:rgba(255,248,230,.6);border:2px solid #a0774a;border-radius:6px;padding:10px 12px;font-size:.87em;color:#4a3020;}
+        .result-item.ok{border-color:#4caf50;background:rgba(76,175,80,.1);}
+        .result-item.partial{border-color:#e08c00;background:rgba(255,165,0,.1);}
+        .result-item.ko{border-color:#f44336;background:rgba(244,67,54,.08);}
+        .result-item.skipped{border-color:#a0774a;background:rgba(139,90,43,.08);color:#6d4a2a;font-style:italic;}
+        .restart-btn{font-family:'Special Elite',monospace;font-size:1.1em;padding:13px 38px;background:linear-gradient(135deg,#8b5a2b,#654321);border:3px solid #4a3020;border-radius:8px;color:#f4e4c1;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(0,0,0,.25);}
+        .restart-btn:hover{transform:translateY(-2px);}
+
+        @media(max-width:768px){
+            .container{padding:28px 14px;}
+            h1{font-size:1.75em;}
+            .input-row{flex-direction:column;align-items:flex-start;}
+            .nav-bar{flex-direction:column;}
+            .nav-btn{width:100%;text-align:center;}
+        }
+    </style>
+</head>
+<body>
+<div class="gear gear1">⚙</div>
+<div class="gear gear2">⚙</div>
+<div class="gear gear3">⚙</div>
+<div class="gear gear4">⚙</div>
+
+<div class="container">
+    <div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div>
+    <div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+    <div class="metal-strip metal-strip-top"></div>
+    <div class="metal-strip metal-strip-bottom"></div>
+
+    <header>
+        <h1>Piano Inclinato ed Energia</h1>
+        <div class="subtitle">I.C. "C.Puddu", Corso di Fisica - prof. El Basri</div>
+        <div class="subtitle">Conservazione dell'energia</div>
+    </header>
+
+    <!-- MAPPA -->
+    <div class="map-wrap">
+        <div class="map-label">Mappa degli esercizi — clicca per navigare</div>
+        <div class="map-dots" id="map-dots"></div>
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div class="scoreboard">
+        <div class="score-box"><div class="score-label">Esercizio</div><div class="score-value" id="q-counter">1/6</div></div>
+        <div class="score-box"><div class="score-label">Corrette</div><div class="score-value" id="score-correct">0</div></div>
+        <div class="score-box"><div class="score-label">Errori</div><div class="score-value" id="score-wrong">0</div></div>
+        <div class="score-box"><div class="score-label">Saltati</div><div class="score-value" id="score-skipped">0</div></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+        <div class="progress-label" id="progress-label">Scegli un esercizio dalla mappa!</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen">
+
+        <!-- SVG piano inclinato -->
+        <div class="diagram-wrap">
+            <svg id="inclined-svg" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+                <!-- sfondo pergamena con griglia -->
+                <rect width="700" height="280" fill="rgba(255,250,240,0.85)" rx="6"/>
+                <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(139,90,43,0.12)" stroke-width="0.8"/>
+                    </pattern>
+                </defs>
+                <rect width="700" height="280" fill="url(#grid)" rx="6"/>
+                <!-- Elementi disegnati da JS -->
+                <g id="svg-dynamic"></g>
+            </svg>
+        </div>
+
+        <!-- DATI PROBLEMA -->
+        <div class="data-box">
+            <div class="data-title">📋 Dati del problema</div>
+            <div class="data-grid" id="data-grid"></div>
+        </div>
+
+        <!-- STEP 1: geometria -->
+        <div class="step-block" id="step1-block">
+            <div class="step-label" id="step1-label">1. Geometria <span>(ricava la misura mancante)</span></div>
+            <div class="hint-box" id="step1-hint"></div>
+            <div class="formula-display" id="step1-formula"></div>
+            <div class="input-row" style="margin-top:8px;">
+                <input type="number" class="num-input" id="step1-input" placeholder="?" step="any"
+                       onkeydown="if(event.key==='Enter')checkStep1()">
+                <span class="unit-label" id="step1-unit">m</span>
+                <button class="check-btn" id="step1-btn" onclick="checkStep1()">Verifica ⚙</button>
+            </div>
+            <div class="feedback-box" id="step1-feedback"></div>
+        </div>
+
+        <!-- STEP 2: energia -->
+        <div class="step-block locked" id="step2-block">
+            <div class="step-label" id="step2-label">2. Energia <span>(applica la conservazione)</span></div>
+            <div class="hint-box" id="step2-hint"></div>
+            <div class="formula-display" id="step2-formula"></div>
+            <div class="input-row" style="margin-top:8px;">
+                <input type="number" class="num-input" id="step2-input" placeholder="?" step="any"
+                       onkeydown="if(event.key==='Enter')checkStep2()">
+                <span class="unit-label" id="step2-unit">J</span>
+                <button class="check-btn" id="step2-btn" onclick="checkStep2()">Verifica ⚙</button>
+            </div>
+            <div class="feedback-box" id="step2-feedback"></div>
+        </div>
+
+        <!-- NAV -->
+        <div class="nav-bar">
+            <button class="nav-btn btn-prev" id="btn-prev" onclick="goTo(current-1)">← Indietro</button>
+            <button class="nav-btn btn-skip" id="btn-skip" onclick="skipCurrent()">⏭ Salta</button>
+            <button class="nav-btn btn-next" id="btn-next" onclick="goNext()" style="display:none">Avanti →</button>
+            <button class="nav-btn btn-finish" id="btn-finish" onclick="showFinal()" style="display:none">✔ Consegna</button>
+        </div>
+        <div class="skip-note" id="skip-note"></div>
+    </div>
+
+    <!-- FINALE -->
+    <div id="final-screen">
+        <div class="final-title">⚙ Il Verdetto della Macchina ⚙</div>
+        <div class="final-score" id="final-score">0 / 12</div>
+        <div class="final-msg" id="final-msg"></div>
+        <div class="results-grid" id="results-grid"></div>
+        <button class="restart-btn" onclick="restart()">↺ Nuovo Quiz</button>
+    </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  COSTANTI E UTILITÀ
+// ══════════════════════════════════════════════
+const G = 10; // m/s²
+const TOTAL = 6;
+
+const rndInt = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const rndStep = (a,b,step) => {
+    const n = Math.floor((b-a)/step)+1;
+    return a + Math.floor(Math.random()*n)*step;
+};
+const round2 = x => Math.round(x*100)/100;
+const round1 = x => Math.round(x*10)/10;
+
+// ══════════════════════════════════════════════
+//  GENERATORI DI ESERCIZI
+// ══════════════════════════════════════════════
+// Ogni builder restituisce un oggetto scenario con:
+//   emoji, titolo, descrizione
+//   dati: array di {key, val, unit, desc, highlight?}
+//   step1: { hint, formula, answer, unit, tolerance, feedbackOk, feedbackKo }
+//   step2: { hint, formula, answer, unit, tolerance, feedbackOk, feedbackKo }
+//   svgData: { H, L, B, hPoint, lPoint, showLpoint }  → per disegnare il SVG
+
+const builders = [
+
+    // ── A1: proporzione → Ep al punto intermedio ──────────────────
+    () => {
+        const H=rndInt(3,10), Ltot=rndInt(8,18);
+        // assicura B > H per avere piano reale
+        const B=round2(Math.sqrt(Ltot*Ltot - H*H));
+        const m=rndStep(0.5,4,0.5);
+        const lPoint=rndStep(2, Ltot-2, 1); // percorso già fatto
+        const hPoint=round2(H*lPoint/Ltot);
+        const Ep=round2(m*G*hPoint);
+        const Ep0=round2(m*G*H);
+        return {
+            emoji:'🔵', tipo:'A1',
+            titolo:'Proporzione → Energia Potenziale',
+            descrizione:`Una pallina di ${m} kg parte dall'alto del piano (altezza H = ${H} m). Dopo aver percorso ${lPoint} m lungo il piano, a che altezza si trova? Qual è la sua energia potenziale gravitazionale in quel punto?`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'Lunghezza piano (L)', val:Ltot, unit:'m'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:'Percorso fatto (l)', val:lPoint, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+            ],
+            step1:{
+                label:'1. Proporzione: trova l\'altezza h nel punto P',
+                hint:`Il triangolo grande (B, H, L) e quello piccolo percorso (lPoint = ${lPoint} m) sono <strong>simili</strong>. La proporzione tra le altezze e le lunghezze del piano è costante:\n\nh / l = H / L`,
+                formula:`h / ${lPoint} = ${H} / ${Ltot}   →   h = ?`,
+                answer: hPoint,
+                unit:'m',
+                tol: 0.06,
+                feedbackOk:`Corretto! h = H · l / L = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
+                feedbackKo:`h = H · l / L = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
+            },
+            step2:{
+                label:'2. Calcola l\'energia potenziale gravitazionale in P',
+                hint:`Con l'altezza h trovata, applica la formula dell'energia potenziale gravitazionale.\nRicorda: <strong>Ep = m · g · h</strong>`,
+                formula:`Ep = ${m} · 10 · ${hPoint}  = ?`,
+                answer: Ep,
+                unit:'J',
+                tol: round2(Ep*0.02+0.05),
+                feedbackOk:`Esatto! Ep = ${m} × 10 × ${hPoint} = <strong>${Ep} J</strong>`,
+                feedbackKo:`Ep = m · g · h = ${m} × 10 × ${hPoint} = <strong>${Ep} J</strong>`,
+            },
+            svgData:{ H, L:Ltot, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+
+    // ── A2: proporzione → Ec (conservazione) ──────────────────────
+    () => {
+        const H=rndInt(3,10), Ltot=rndInt(8,18);
+        const B=round2(Math.sqrt(Ltot*Ltot - H*H));
+        const m=rndStep(0.5,4,0.5);
+        const lPoint=rndStep(2, Ltot-2, 1);
+        const hPoint=round2(H*lPoint/Ltot);
+        const Ep0=round2(m*G*H);
+        const EpP=round2(m*G*hPoint);
+        const EcP=round2(Ep0 - EpP);
+        return {
+            emoji:'💨', tipo:'A2',
+            titolo:'Proporzione → Energia Cinetica',
+            descrizione:`Una pallina di ${m} kg parte da ferma dall'alto (H = ${H} m). Dopo aver percorso ${lPoint} m lungo il piano (attrito trascurato), calcola la sua energia cinetica.`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'Lunghezza piano (L)', val:Ltot, unit:'m'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:'Percorso fatto (l)', val:lPoint, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+            ],
+            step1:{
+                label:'1. Proporzione: trova l\'altezza h nel punto P',
+                hint:`I triangoli sono simili: h / l = H / L.\nTrova l'altezza h corrente della pallina.`,
+                formula:`h / ${lPoint} = ${H} / ${Ltot}   →   h = ?`,
+                answer: hPoint,
+                unit:'m',
+                tol: 0.06,
+                feedbackOk:`Corretto! h = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
+                feedbackKo:`h = H · l / L = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
+            },
+            step2:{
+                label:'2. Conservazione dell\'energia → calcola Ec in P',
+                hint:`Poiché l'attrito è trascurato, l'energia meccanica totale è costante.\n<strong>Ep₀ = Ec_P + Ep_P</strong>\nQuindi: <strong>Ec_P = Ep₀ − Ep_P</strong>\n\nEp₀ = m·g·H = ${m}·10·${H} = ${Ep0} J\nEp_P = m·g·h = ${m}·10·${hPoint} = ${EpP} J`,
+                formula:`Ec = Ep₀ − Ep_P = ${Ep0} − ${EpP}  = ?`,
+                answer: EcP,
+                unit:'J',
+                tol: round2(Math.max(EcP*0.02, 0.1)),
+                feedbackOk:`Esatto! Ec = ${Ep0} − ${EpP} = <strong>${EcP} J</strong>`,
+                feedbackKo:`Ec = Ep₀ − Ep_P = ${Ep0} − ${EpP} = <strong>${EcP} J</strong>`,
+            },
+            svgData:{ H, L:Ltot, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+
+    // ── A3: proporzione → velocità finale ─────────────────────────
+    () => {
+        const H=rndInt(2,8), Ltot=rndInt(7,16);
+        const B=round2(Math.sqrt(Ltot*Ltot - H*H));
+        const m=rndStep(0.5,3,0.5);
+        const lPoint=rndStep(2, Ltot-2, 1);
+        const hPoint=round2(H*lPoint/Ltot);
+        const Ep0=round2(m*G*H);
+        const EpP=round2(m*G*hPoint);
+        const EcP=round2(Ep0-EpP);
+        // Ec = ½mv²  → v = sqrt(2Ec/m)
+        const v=round2(Math.sqrt(2*EcP/m));
+        return {
+            emoji:'⚡', tipo:'A3',
+            titolo:'Proporzione → Velocità',
+            descrizione:`Una pallina di ${m} kg parte da ferma dall'alto (H = ${H} m). Dopo aver percorso ${lPoint} m lungo il piano (attrito assente), qual è la sua velocità?`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'Lunghezza piano (L)', val:Ltot, unit:'m'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:'Percorso fatto (l)', val:lPoint, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+            ],
+            step1:{
+                label:'1. Proporzione: trova h nel punto P, poi calcola Ec',
+                hint:`Prima ricava h con la proporzione h / l = H / L.\nPoi usa la conservazione: Ec = Ep₀ − Ep_P = m·g·H − m·g·h\n\nEp₀ = ${Ep0} J &nbsp;&nbsp; Ep_P = m·g·h`,
+                formula:`h = H · l / L = ${H} · ${lPoint} / ${Ltot}  →  Ec = ?`,
+                answer: EcP,
+                unit:'J',
+                tol: round2(Math.max(EcP*0.02,0.1)),
+                feedbackOk:`Corretto! h = ${hPoint} m → Ep_P = ${EpP} J → Ec = ${Ep0} − ${EpP} = <strong>${EcP} J</strong>`,
+                feedbackKo:`h = ${hPoint} m, Ep_P = ${EpP} J, Ec = ${Ep0} − ${EpP} = <strong>${EcP} J</strong>`,
+            },
+            step2:{
+                label:'2. Ricava la velocità dalla formula dell\'energia cinetica',
+                hint:`Da <strong>Ec = ½ · m · v²</strong> ricavi: <strong>v = √(2 · Ec / m)</strong>\n\nEc = ${EcP} J &nbsp;&nbsp; m = ${m} kg`,
+                formula:`v = √(2 · ${EcP} / ${m})  = ?`,
+                answer: v,
+                unit:'m/s',
+                tol: round2(Math.max(v*0.02,0.05)),
+                feedbackOk:`Esatto! v = √(2 × ${EcP} / ${m}) = <strong>${v} m/s</strong>`,
+                feedbackKo:`v = √(2·Ec/m) = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
+            },
+            svgData:{ H, L:Ltot, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+
+    // ── B1: Pitagora → trova L, poi Ep ────────────────────────────
+    () => {
+        const H=rndInt(3,9), B=rndInt(6,15);
+        const L=round2(Math.sqrt(H*H+B*B));
+        const m=rndStep(0.5,4,0.5);
+        const lPoint=rndStep(2, Math.floor(L)-1, 1);
+        const hPoint=round2(H*lPoint/L);
+        const Ep=round2(m*G*hPoint);
+        return {
+            emoji:'📐', tipo:'B1',
+            titolo:'Pitagora → Ep in un punto',
+            descrizione:`Conosci la base (B = ${B} m) e l'altezza (H = ${H} m) del piano inclinato. La pallina (${m} kg) ha percorso ${lPoint} m lungo il piano. Calcola la sua energia potenziale in quel punto.`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'Percorso fatto (l)', val:lPoint, unit:'m', highlight:true},
+                {key:'g', val:10, unit:'m/s²'},
+                {key:'Lunghezza piano (L)', val:'?', unit:'m', highlight:true},
+            ],
+            step1:{
+                label:'1. Teorema di Pitagora: trova la lunghezza L del piano',
+                hint:`Il piano inclinato forma un triangolo rettangolo con base B = ${B} m e altezza H = ${H} m.\nPer il <strong>teorema di Pitagora</strong>: L² = B² + H²`,
+                formula:`L = √(${B}² + ${H}²)  = ?`,
+                answer: L,
+                unit:'m',
+                tol: 0.06,
+                feedbackOk:`Corretto! L = √(${B*B} + ${H*H}) = √${round2(B*B+H*H)} = <strong>${L} m</strong>`,
+                feedbackKo:`L = √(B² + H²) = √(${B*B} + ${H*H}) = <strong>${L} m</strong>`,
+            },
+            step2:{
+                label:'2. Proporzione → altezza h, poi Ep',
+                hint:`Ora hai L = ${L} m. Con la proporzione h / l = H / L trovi h, poi calcoli Ep = m · g · h.\n\nh = H · l / L = ${H} × ${lPoint} / ${L} = ${hPoint} m`,
+                formula:`Ep = ${m} · 10 · ${hPoint}  = ?`,
+                answer: Ep,
+                unit:'J',
+                tol: round2(Ep*0.02+0.05),
+                feedbackOk:`Esatto! h = ${hPoint} m → Ep = ${m} × 10 × ${hPoint} = <strong>${Ep} J</strong>`,
+                feedbackKo:`h = ${hPoint} m, Ep = m·g·h = ${m}×10×${hPoint} = <strong>${Ep} J</strong>`,
+            },
+            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+
+    // ── B2: Pitagora → trova B, poi Ec ───────────────────────────
+    () => {
+        const H=rndInt(3,8), L=rndInt(10,18);
+        const B=round2(Math.sqrt(L*L-H*H));
+        const m=rndStep(0.5,4,0.5);
+        const lPoint=rndStep(2, L-2, 1);
+        const hPoint=round2(H*lPoint/L);
+        const Ep0=round2(m*G*H);
+        const EpP=round2(m*G*hPoint);
+        const EcP=round2(Ep0-EpP);
+        return {
+            emoji:'📏', tipo:'B2',
+            titolo:'Pitagora → Energia Cinetica',
+            descrizione:`Un piano inclinato lungo L = ${L} m ha altezza H = ${H} m. Una pallina di ${m} kg parte da ferma dall'alto. Dopo ${lPoint} m lungo il piano, qual è la sua energia cinetica?`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Lunghezza piano (L)', val:L, unit:'m'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'Percorso fatto (l)', val:lPoint, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+                {key:'Base (B)', val:'?', unit:'m', highlight:true},
+            ],
+            step1:{
+                label:'1. Pitagora: trova la base B del triangolo',
+                hint:`Il piano inclinato è il lato obliquo. L² = B² + H²\nDunque: <strong>B = √(L² − H²)</strong>`,
+                formula:`B = √(${L}² − ${H}²)  = ?`,
+                answer: B,
+                unit:'m',
+                tol: 0.06,
+                feedbackOk:`Corretto! B = √(${L*L} − ${H*H}) = √${round2(L*L-H*H)} = <strong>${B} m</strong>`,
+                feedbackKo:`B = √(L² − H²) = √(${L*L} − ${H*H}) = <strong>${B} m</strong>`,
+            },
+            step2:{
+                label:'2. Conservazione dell\'energia → Ec nel punto P',
+                hint:`h = H · l / L = ${H}×${lPoint}/${L} = ${hPoint} m\nEp₀ = m·g·H = ${Ep0} J\nEp_P = m·g·h = ${EpP} J\n\n<strong>Ec = Ep₀ − Ep_P</strong>`,
+                formula:`Ec = ${Ep0} − ${EpP}  = ?`,
+                answer: EcP,
+                unit:'J',
+                tol: round2(Math.max(EcP*0.02,0.1)),
+                feedbackOk:`Esatto! Ec = ${Ep0} − ${EpP} = <strong>${EcP} J</strong>`,
+                feedbackKo:`Ec = Ep₀ − Ep_P = ${Ep0} − ${EpP} = <strong>${EcP} J</strong>`,
+            },
+            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+
+    // ── C1: Pitagora per trovare L, poi velocità finale in basso ──
+    () => {
+        const H=rndInt(2,8), B=rndInt(5,14);
+        const L=round2(Math.sqrt(H*H+B*B));
+        const m=rndStep(0.5,3,0.5);
+        // pallina arriva in fondo → h=0, tutto diventa Ec
+        const Ep0=round2(m*G*H);
+        const v=round2(Math.sqrt(2*Ep0/m));
+        return {
+            emoji:'🏁', tipo:'C1',
+            titolo:'Pitagora → Velocità in fondo al piano',
+            descrizione:`Base B = ${B} m, altezza H = ${H} m. Una pallina di ${m} kg parte da ferma in cima. Senza attrito, qual è la sua velocità quando arriva in fondo al piano?`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+                {key:'Lunghezza piano (L)', val:'?', unit:'m', highlight:true},
+                {key:'v in fondo', val:'?', unit:'m/s', highlight:true},
+            ],
+            step1:{
+                label:'1. Pitagora: calcola L (per completare il disegno), poi l\'energia iniziale',
+                hint:`Usa il teorema di Pitagora per trovare L = √(B² + H²).\nPoi l'energia potenziale iniziale è:\n<strong>Ep₀ = m · g · H = ${m} · 10 · ${H}</strong>`,
+                formula:`Ep₀ = ${m} · 10 · ${H}  = ?`,
+                answer: Ep0,
+                unit:'J',
+                tol: round2(Ep0*0.02+0.1),
+                feedbackOk:`Corretto! L = √(${B*B}+${H*H}) = ${L} m &nbsp; e &nbsp; Ep₀ = <strong>${Ep0} J</strong>`,
+                feedbackKo:`Ep₀ = m·g·H = ${m}×10×${H} = <strong>${Ep0} J</strong> &nbsp; (L = ${L} m)`,
+            },
+            step2:{
+                label:'2. In fondo al piano h = 0 → tutta Ep diventa Ec → trova v',
+                hint:`In fondo: Ep = 0, tutta l'energia è cinetica.\n<strong>Ec = Ep₀ = ${Ep0} J</strong>\nDa Ec = ½·m·v² ricavi: <strong>v = √(2·Ec / m)</strong>`,
+                formula:`v = √(2 · ${Ep0} / ${m})  = ?`,
+                answer: v,
+                unit:'m/s',
+                tol: round2(Math.max(v*0.02,0.05)),
+                feedbackOk:`Esatto! v = √(${round2(2*Ep0/m)}) = <strong>${v} m/s</strong>`,
+                feedbackKo:`v = √(2·Ep₀/m) = √(${round2(2*Ep0/m)}) = <strong>${v} m/s</strong>`,
+            },
+            svgData:{ H, L, B, hPoint:0, lPoint:L, showLpoint:false },
+        };
+    },
+
+    // ── C2: Pitagora trova L, velocità a metà strada ───────────────
+    () => {
+        const H=rndInt(3,9), B=rndInt(6,14);
+        const L=round2(Math.sqrt(H*H+B*B));
+        const m=rndStep(0.5,3,0.5);
+        const lPoint=round2(L/2);
+        const hPoint=round2(H/2);
+        const Ep0=round2(m*G*H);
+        const EpP=round2(m*G*hPoint);
+        const EcP=round2(Ep0-EpP);
+        const v=round2(Math.sqrt(2*EcP/m));
+        return {
+            emoji:'🎯', tipo:'C2',
+            titolo:'Pitagora → Velocità a metà piano',
+            descrizione:`Base B = ${B} m, altezza H = ${H} m. Una pallina di ${m} kg parte da ferma in cima. Senza attrito, qual è la sua velocità a metà della discesa?`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+                {key:'Lunghezza piano (L)', val:'?', unit:'m', highlight:true},
+                {key:'v a metà', val:'?', unit:'m/s', highlight:true},
+            ],
+            step1:{
+                label:'1. Pitagora → L, poi altezza a metà e Ec nel punto',
+                hint:`L = √(B² + H²) = √(${B*B}+${H*H}) = ${L} m\nA metà piano: l = L/2, e per la proporzione h = H/2 = ${hPoint} m.\nEp₀ = m·g·H = ${Ep0} J &nbsp;&nbsp; Ep_metà = m·g·${hPoint} = ${EpP} J\n<strong>Ec = Ep₀ − Ep_metà</strong>`,
+                formula:`Ec = ${Ep0} − ${EpP}  = ?`,
+                answer: EcP,
+                unit:'J',
+                tol: round2(Math.max(EcP*0.02,0.1)),
+                feedbackOk:`Corretto! L = ${L} m, h_metà = ${hPoint} m → Ec = <strong>${EcP} J</strong>`,
+                feedbackKo:`L=${L} m, h=${hPoint} m, Ep_metà=${EpP} J → Ec = ${Ep0}−${EpP} = <strong>${EcP} J</strong>`,
+            },
+            step2:{
+                label:'2. Ricava la velocità a metà piano',
+                hint:`<strong>v = √(2 · Ec / m)</strong>\nEc = ${EcP} J &nbsp;&nbsp; m = ${m} kg`,
+                formula:`v = √(2 · ${EcP} / ${m})  = ?`,
+                answer: v,
+                unit:'m/s',
+                tol: round2(Math.max(v*0.02,0.05)),
+                feedbackOk:`Esatto! v = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
+                feedbackKo:`v = √(2·Ec/m) = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
+            },
+            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+
+    // ── A4: proporzione → Ep in quota intermedia, poi velocità ─────
+    () => {
+        const H=rndInt(4,10), Ltot=rndInt(9,18);
+        const B=round2(Math.sqrt(Ltot*Ltot-H*H));
+        const m=rndStep(0.5,4,0.5);
+        // punto a 1/3 o 2/3 del percorso
+        const frac=Math.random()<0.5 ? 1/3 : 2/3;
+        const lPoint=round2(Ltot*frac);
+        const hPoint=round2(H*frac);
+        const Ep0=round2(m*G*H);
+        const EpP=round2(m*G*hPoint);
+        const EcP=round2(Ep0-EpP);
+        const v=round2(Math.sqrt(2*EcP/m));
+        const fracLabel=frac<0.5?'1/3':'2/3';
+        return {
+            emoji:'🔮', tipo:'A4',
+            titolo:'Proporzione → Velocità a un terzo / due terzi',
+            descrizione:`Altezza H = ${H} m, lunghezza piano L = ${Ltot} m. Una pallina di ${m} kg parte da ferma. Calcola la sua velocità dopo aver percorso ${fracLabel} del piano (${lPoint} m), senza attrito.`,
+            dati:[
+                {key:'Massa (m)', val:m, unit:'kg'},
+                {key:'Altezza totale (H)', val:H, unit:'m'},
+                {key:'Lunghezza piano (L)', val:Ltot, unit:'m'},
+                {key:'Base (B)', val:B, unit:'m'},
+                {key:`Percorso (${fracLabel} · L)`, val:lPoint, unit:'m'},
+                {key:'g', val:10, unit:'m/s²'},
+            ],
+            step1:{
+                label:`1. Proporzione: trova h a ${fracLabel} del piano, poi Ec`,
+                hint:`h / l = H / L → h = H · l / L = ${H} × ${lPoint} / ${Ltot} = ${hPoint} m\nEp₀ = m·g·H = ${Ep0} J\nEp_P = m·g·h = ${EpP} J\n<strong>Ec = Ep₀ − Ep_P</strong>`,
+                formula:`Ec = ${Ep0} − ${EpP}  = ?`,
+                answer: EcP,
+                unit:'J',
+                tol: round2(Math.max(EcP*0.02,0.1)),
+                feedbackOk:`Corretto! h = ${hPoint} m → Ec = <strong>${EcP} J</strong>`,
+                feedbackKo:`h=${hPoint} m, Ep_P=${EpP} J → Ec = ${Ep0}−${EpP} = <strong>${EcP} J</strong>`,
+            },
+            step2:{
+                label:'2. Ricava la velocità dalla formula Ec = ½mv²',
+                hint:`<strong>v = √(2 · Ec / m) = √(2 · ${EcP} / ${m})</strong>`,
+                formula:`v = √(2 · ${EcP} / ${m})  = ?`,
+                answer: v,
+                unit:'m/s',
+                tol: round2(Math.max(v*0.02,0.05)),
+                feedbackOk:`Esatto! v = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
+                feedbackKo:`v = √(2·Ec/m) = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
+            },
+            svgData:{ H, L:Ltot, B, hPoint, lPoint, showLpoint:true },
+        };
+    },
+];
+
+// ══════════════════════════════════════════════
+//  DISEGNO SVG
+// ══════════════════════════════════════════════
+function drawSVG(sd) {
+    const g = document.getElementById('svg-dynamic');
+    g.innerHTML = '';
+
+    // Layout SVG: 700×280, margini left=60, right=30, top=30, bottom=50
+    const mx=60, my=30, mxr=30, myb=50;
+    const W=700-mx-mxr, H_=280-my-myb;
+
+    // Normalizza: mappa le dimensioni fisiche nello spazio SVG
+    const scale = Math.min(W / Math.max(sd.B,1), H_ / Math.max(sd.H,1)) * 0.82;
+
+    const bw = sd.B * scale;  // base in pixel
+    const hh = sd.H * scale;  // altezza in pixel
+
+    // Coordinate vertici triangolo (origin = angolo in basso a sinistra)
+    const ox = mx + (W - bw) / 2;  // x base sinistra
+    const oy = my + H_;             // y base (in basso)
+    const tx = ox;                  // x in alto (angolo)
+    const ty = oy - hh;             // y in alto
+
+    // === Terreno ===
+    const svgEl = (tag, attrs, text='') => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+        if(text) el.textContent=text;
+        g.appendChild(el); return el;
+    };
+
+    // Ombra terreno
+    svgEl('rect',{x:ox-8,y:oy,width:bw+16,height:8,fill:'rgba(101,67,33,0.25)',rx:2});
+
+    // Piano inclinato (triangolo pieno, stile lavagna)
+    svgEl('polygon',{
+        points:`${tx},${ty} ${ox+bw},${oy} ${ox},${oy}`,
+        fill:'rgba(139,90,43,0.18)',stroke:'#8b5a2b','stroke-width':2.5
+    });
+
+    // Superficie del piano (linea principale, più spessa)
+    svgEl('line',{x1:tx,y1:ty,x2:ox+bw,y2:oy,stroke:'#654321','stroke-width':4,'stroke-linecap':'round'});
+
+    // Angolo retto in basso a sinistra
+    const sq=12;
+    svgEl('polyline',{points:`${ox},${oy-sq} ${ox+sq},${oy-sq} ${ox+sq},${oy}`,fill:'none',stroke:'#8b5a2b','stroke-width':1.5});
+
+    // === Quote (H verticale, B orizzontale, L obliqua) ===
+    // Freccia H
+    const hx = ox - 28;
+    svgEl('line',{x1:hx,y1:ty,x2:hx,y2:oy,stroke:'#4a3020','stroke-width':1.8,'stroke-dasharray':'4,3'});
+    svgEl('text',{x:hx-8,y:(ty+oy)/2+5,fill:'#4a3020','font-size':'13','font-family':'Courier Prime, monospace','font-weight':'bold','text-anchor':'middle',transform:`rotate(-90,${hx-8},${(ty+oy)/2+5})`},`H=${sd.H}m`);
+
+    // Freccia B
+    const by_ = oy + 28;
+    svgEl('line',{x1:ox,y1:by_,x2:ox+bw,y2:by_,stroke:'#4a3020','stroke-width':1.8,'stroke-dasharray':'4,3'});
+    svgEl('text',{x:ox+bw/2,y:by_+14,fill:'#4a3020','font-size':'13','font-family':'Courier Prime, monospace','font-weight':'bold','text-anchor':'middle'},`B=${sd.B}m`);
+
+    // Etichetta L lungo l'obliqua
+    const lmx=(tx+ox+bw)/2+18, lmy=(ty+oy)/2-8;
+    const lVal = typeof sd.L==='number'?`L=${sd.L}m`:'L=?';
+    svgEl('text',{x:lmx,y:lmy,fill:'#654321','font-size':'12','font-family':'Courier Prime, monospace','font-weight':'bold','text-anchor':'start'},lVal);
+
+    // === PALLINA in cima ===
+    const ballR=12;
+    // Gradiente bronzo
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    const radGrad = document.createElementNS('http://www.w3.org/2000/svg','radialGradient');
+    radGrad.setAttribute('id','ballGrad');
+    radGrad.setAttribute('cx','35%'); radGrad.setAttribute('cy','35%');
+    const s1=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s1.setAttribute('offset','0%');s1.setAttribute('stop-color','#d4a520');
+    const s2=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s2.setAttribute('offset','50%');s2.setAttribute('stop-color','#b8860b');
+    const s3=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s3.setAttribute('offset','100%');s3.setAttribute('stop-color','#8b6914');
+    radGrad.appendChild(s1);radGrad.appendChild(s2);radGrad.appendChild(s3);
+    defs.appendChild(radGrad);
+    g.appendChild(defs);
+
+    // Pallina in partenza (cima)
+    svgEl('circle',{cx:tx,cy:ty-ballR,r:ballR,fill:'url(#ballGrad)',stroke:'#654321','stroke-width':2});
+    svgEl('text',{x:tx+18,y:ty-ballR+4,fill:'#4a3020','font-size':'12','font-family':'Courier Prime, monospace'},'Partenza (v=0)');
+
+    // === PUNTO P (intermedio) ===
+    if(sd.showLpoint && sd.lPoint < sd.L && sd.lPoint > 0) {
+        const frac = sd.lPoint / sd.L;
+        const px = tx + (ox+bw - tx)*frac;
+        const py = ty + (oy - ty)*frac;
+
+        // Linea tratteggiata verticale da P al pavimento (quota h)
+        svgEl('line',{x1:px,y1:py,x2:px,y2:oy,stroke:'#c41e3a','stroke-width':1.6,'stroke-dasharray':'5,3'});
+        // Etichetta h
+        svgEl('text',{x:px+6,y:(py+oy)/2+4,fill:'#c41e3a','font-size':'12','font-family':'Courier Prime, monospace','font-weight':'bold'},`h=?`);
+
+        // Arco per quota l
+        svgEl('line',{x1:tx,y1:ty-2,x2:px,y2:py-2,stroke:'#1a5276','stroke-width':2.5,'stroke-linecap':'round'});
+        const lmx2=(tx+px)/2-10, lmy2=(ty+py)/2-12;
+        svgEl('text',{x:lmx2,y:lmy2,fill:'#1a5276','font-size':'12','font-family':'Courier Prime, monospace','font-weight':'bold'},`l=${sd.lPoint}m`);
+
+        // Pallina in P
+        svgEl('circle',{cx:px,cy:py-ballR,r:ballR,fill:'url(#ballGrad)',stroke:'#c41e3a','stroke-width':2.5,'stroke-dasharray':'3,2'});
+        svgEl('text',{x:px+16,y:py-ballR+4,fill:'#c41e3a','font-size':'12','font-family':'Courier Prime, monospace','font-weight':'bold'},'P');
+    }
+
+    // Etichette energia sopra il disegno
+    svgEl('text',{x:tx+4,y:ty-ballR*2-6,fill:'#2e7d32','font-size':'11','font-family':'Courier Prime, monospace'},'Ep=max  Ec=0');
+}
+
+// ══════════════════════════════════════════════
+//  STATO GLOBALE
+// ══════════════════════════════════════════════
+let scenarios=[], states=[], current=0;
+let scoreCorrect=0, scoreWrong=0, scoreSkipped=0;
+
+function mkState(){ return {s1done:false,s2done:false,s1ok:false,s2ok:false,skipped:false}; }
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+function init(){
+    const shuffled=[...builders].sort(()=>Math.random()-0.5).slice(0,TOTAL);
+    scenarios=shuffled.map(fn=>fn());
+    states=scenarios.map(()=>mkState());
+    current=0; scoreCorrect=0; scoreWrong=0; scoreSkipped=0;
+    renderMap();
+    renderScenario();
+}
+
+// ══════════════════════════════════════════════
+//  MAPPA
+// ══════════════════════════════════════════════
+function renderMap(){
+    const wrap=document.getElementById('map-dots');
+    wrap.innerHTML='';
+    scenarios.forEach((_,i)=>{
+        const d=document.createElement('div');
+        d.className='map-dot'; d.id=`dot-${i}`;
+        d.textContent=i+1; d.title=`Esercizio ${i+1}`;
+        d.onclick=()=>goTo(i);
+        wrap.appendChild(d);
+    });
+    updateMapDots();
+}
+
+function updateMapDots(){
+    scenarios.forEach((_,i)=>{
+        const d=document.getElementById(`dot-${i}`);
+        if(!d)return;
+        const st=states[i];
+        d.className='map-dot';
+        if(i===current) d.classList.add('current');
+        else if(st.skipped&&!st.s2done) d.classList.add('skipped');
+        else if(st.s2done){
+            if(st.s1ok&&st.s2ok) d.classList.add('done-ok');
+            else if(st.s1ok||st.s2ok) d.classList.add('done-partial');
+            else d.classList.add('done-ko');
+        } else if(st.s1done) d.classList.add('done-partial');
+    });
+}
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function renderScenario(){
+    const s=scenarios[current], st=states[current];
+    drawSVG(s.svgData);
+
+    // Dati problema
+    const dg=document.getElementById('data-grid');
+    dg.innerHTML='';
+    s.dati.forEach(d=>{
+        const div=document.createElement('div');
+        div.className='data-item'+(d.highlight?' data-target':'');
+        div.innerHTML=`<span class="data-key">${d.key}:</span> ${d.val} ${d.unit}`;
+        dg.appendChild(div);
+    });
+
+    // Step 1
+    setStep(1,s.step1,st.s1done,st.s1ok);
+    // Step 2
+    setStep(2,s.step2,st.s2done,st.s2ok);
+    // Step 2 locked?
+    document.getElementById('step2-block').classList.toggle('locked',!st.s1done);
+
+    updateHUD(); updateNav(); updateMapDots();
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setStep(n, stepData, done, ok){
+    document.getElementById(`step${n}-label`).innerHTML=stepData.label;
+    // hint: sostituisce \n con <br>
+    document.getElementById(`step${n}-hint`).innerHTML=stepData.hint.replace(/\n/g,'<br>');
+    document.getElementById(`step${n}-formula`).textContent=stepData.formula;
+    document.getElementById(`step${n}-unit`).textContent=stepData.unit;
+    const inp=document.getElementById(`step${n}-input`);
+    const btn=document.getElementById(`step${n}-btn`);
+    const fb=document.getElementById(`step${n}-feedback`);
+    inp.disabled=done;
+    btn.disabled=done;
+    inp.value=done?stepData.answer:'';
+    if(done){
+        fb.style.display='block';
+        fb.className='feedback-box '+(ok?'success':'error');
+        fb.innerHTML=(ok?'✅ Esatto! ':'❌ Non è giusto. ')+(ok?stepData.feedbackOk:stepData.feedbackKo);
+    } else {
+        fb.style.display='none'; fb.innerHTML='';
+    }
+}
+
+// ══════════════════════════════════════════════
+//  HUD
+// ══════════════════════════════════════════════
+function updateHUD(){
+    const done=states.filter(s=>s.s2done||(s.skipped&&!s.s2done)).length;
+    document.getElementById('q-counter').textContent=`${current+1}/${TOTAL}`;
+    document.getElementById('score-correct').textContent=scoreCorrect;
+    document.getElementById('score-wrong').textContent=scoreWrong;
+    document.getElementById('score-skipped').textContent=scoreSkipped;
+    document.getElementById('progress-fill').style.width=(done/TOTAL*100)+'%';
+    const st=states[current];
+    let lbl=`Esercizio ${current+1} di ${TOTAL}`;
+    if(st.skipped&&!st.s2done) lbl+=' — saltato';
+    else if(st.s2done) lbl+=' — completato';
+    document.getElementById('progress-label').textContent=lbl;
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGAZIONE
+// ══════════════════════════════════════════════
+function updateNav(){
+    const st=states[current];
+    const allResolved=states.every(s=>s.s2done||(s.skipped&&!s.s2done));
+    document.getElementById('btn-prev').disabled=(current===0);
+    const canSkip=!st.s1done&&!st.s2done&&!st.skipped;
+    document.getElementById('btn-skip').style.display=canSkip?'inline-block':'none';
+    const nxt=document.getElementById('btn-next');
+    nxt.style.display=(st.s2done&&current<TOTAL-1)?'inline-block':'none';
+    document.getElementById('btn-finish').style.display=allResolved?'inline-block':'none';
+    const skl=states.map((s,i)=>(s.skipped&&!s.s2done)?i+1:null).filter(x=>x);
+    document.getElementById('skip-note').textContent=skl.length
+        ?`⏭ Saltati: esercizio/i ${skl.join(', ')} — torna dalla mappa per completarli`:'';
+}
+
+function goTo(idx){
+    if(idx<0||idx>=TOTAL)return;
+    current=idx; renderScenario();
+}
+
+function goNext(){
+    if(current<TOTAL-1) goTo(current+1);
+}
+
+function skipCurrent(){
+    const st=states[current];
+    if(st.s1done||st.s2done)return;
+    if(!st.skipped){ st.skipped=true; scoreSkipped++; }
+    updateHUD(); updateNav(); updateMapDots();
+    for(let i=current+1;i<TOTAL;i++){ if(!states[i].s2done&&!states[i].skipped){goTo(i);return;} }
+    for(let i=0;i<current;i++){ if(!states[i].s2done&&!states[i].skipped){goTo(i);return;} }
+    updateNav();
+}
+
+// ══════════════════════════════════════════════
+//  VERIFICA
+// ══════════════════════════════════════════════
+function checkStep1(){
+    const st=states[current];
+    if(st.s1done)return;
+    const s=scenarios[current];
+    const raw=document.getElementById('step1-input').value.trim();
+    if(raw==='')return;
+    st.s1done=true;
+    const val=parseFloat(raw), exp=s.step1.answer, tol=s.step1.tol;
+    const ok=Math.abs(val-exp)<=tol;
+    st.s1ok=ok;
+    if(ok) scoreCorrect++; else scoreWrong++;
+    document.getElementById('step1-input').disabled=true;
+    document.getElementById('step1-btn').disabled=true;
+    const fb=document.getElementById('step1-feedback');
+    fb.style.display='block';
+    fb.className='feedback-box '+(ok?'success':'error');
+    fb.innerHTML=(ok?'✅ Esatto! ':'❌ Non è giusto. ')+(ok?s.step1.feedbackOk:s.step1.feedbackKo);
+    // Sblocca step 2
+    document.getElementById('step2-block').classList.remove('locked');
+    document.getElementById('step2-input').focus();
+    if(st.skipped){ st.skipped=false; scoreSkipped=Math.max(0,scoreSkipped-1); }
+    updateHUD(); updateNav(); updateMapDots();
+}
+
+function checkStep2(){
+    const st=states[current];
+    if(st.s2done||!st.s1done)return;
+    const s=scenarios[current];
+    const raw=document.getElementById('step2-input').value.trim();
+    if(raw==='')return;
+    st.s2done=true;
+    const val=parseFloat(raw), exp=s.step2.answer, tol=s.step2.tol;
+    const ok=Math.abs(val-exp)<=tol;
+    st.s2ok=ok;
+    if(ok) scoreCorrect++; else scoreWrong++;
+    document.getElementById('step2-input').disabled=true;
+    document.getElementById('step2-btn').disabled=true;
+    const fb=document.getElementById('step2-feedback');
+    fb.style.display='block';
+    fb.className='feedback-box '+(ok?'success':'error');
+    fb.innerHTML=(ok?'✅ Esatto! ':'❌ Non è giusto. ')+(ok?s.step2.feedbackOk:s.step2.feedbackKo);
+    updateHUD(); updateNav(); updateMapDots();
+}
+
+// ══════════════════════════════════════════════
+//  FINALE
+// ══════════════════════════════════════════════
+function showFinal(){
+    document.getElementById('quiz-screen').style.display='none';
+    document.getElementById('final-screen').style.display='block';
+    document.getElementById('progress-fill').style.width='100%';
+    document.getElementById('progress-label').textContent='Quiz completato!';
+    const maxPts=TOTAL*2;
+    document.getElementById('final-score').textContent=`${scoreCorrect} / ${maxPts}`;
+    const pct=scoreCorrect/maxPts;
+    let msg='';
+    if(pct>=0.9) msg='🏆 Straordinario! L\'energia è in buone mani — la macchina steampunk ti approva!';
+    else if(pct>=0.7) msg='⚙️ Molto bene! Hai padronanza della conservazione dell\'energia. Ancora un po\' di olio agli ingranaggi...';
+    else if(pct>=0.5) msg='🔧 Discreto. La caldaia scalda, ma qualche calcolo va ripreso. Riprova gli esercizi in rosso!';
+    else msg='📚 Ci vuole ancora carbone nella caldaia. Rileggi la teoria su Ep, Ec e Pitagora, poi riprova!';
+    document.getElementById('final-msg').textContent=msg;
+    const grid=document.getElementById('results-grid');
+    grid.innerHTML='';
+    scenarios.forEach((s,i)=>{
+        const st=states[i];
+        const item=document.createElement('div');
+        if(st.skipped&&!st.s2done){
+            item.className='result-item skipped';
+            item.innerHTML=`<strong>${s.emoji} Es. ${i+1}</strong> — ${s.tipo}<br>⏭ Saltato`;
+        } else {
+            const cls=(st.s1ok&&st.s2ok)?'ok':(st.s1ok||st.s2ok)?'partial':'ko';
+            item.className=`result-item ${cls}`;
+            item.innerHTML=`<strong>${s.emoji} Es. ${i+1}</strong> — ${s.tipo}<br>Geometria: ${st.s1ok?'✅':'❌'} &nbsp; Energia: ${st.s2ok?'✅':'❌'}`;
+        }
+        grid.appendChild(item);
+    });
+}
+
+// ══════════════════════════════════════════════
+//  RESTART
+// ══════════════════════════════════════════════
+function restart(){
+    document.getElementById('final-screen').style.display='none';
+    document.getElementById('quiz-screen').style.display='block';
+    init();
+}
+
+init();
+</script>
+</body>
+</html>
