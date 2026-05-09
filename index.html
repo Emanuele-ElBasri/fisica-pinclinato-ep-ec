@@ -300,8 +300,9 @@ const builders = [
         // assicura B > H per avere piano reale
         const B=round2(Math.sqrt(Ltot*Ltot - H*H));
         const m=rndStep(0.5,4,0.5);
-        const lPoint=rndStep(2, Ltot-2, 1); // percorso già fatto
-        const hPoint=round2(H*lPoint/Ltot);
+        const lPoint=rndStep(2, Ltot-2, 1); // percorso già fatto (dal vertice in alto)
+        // h = altezza di P dal suolo: triangolo simile con ipotenusa (L-l)
+        const hPoint=round2(H*(Ltot-lPoint)/Ltot);
         const Ep=round2(m*G*hPoint);
         const Ep0=round2(m*G*H);
         return {
@@ -318,13 +319,13 @@ const builders = [
             ],
             step1:{
                 label:'1. Proporzione: trova l\'altezza h nel punto P',
-                hint:`Il triangolo grande (B, H, L) e quello piccolo percorso (lPoint = ${lPoint} m) sono <strong>simili</strong>. La proporzione tra le altezze e le lunghezze del piano è costante:\n\nh / l = H / L`,
-                formula:`h / ${lPoint} = ${H} / ${Ltot}   →   h = ?`,
+                hint:`Il punto P è a ${lPoint} m dal vertice. La parte di piano ancora da percorrere è (L − l) = ${Ltot} − ${lPoint} = ${Ltot-lPoint} m.\nIl triangolo da P fino al basso (ipotenusa L−l, cateto h) è simile al triangolo totale (ipotenusa L, cateto H):\n\nh / (L−l) = H / L`,
+                formula:`h / (${Ltot}−${lPoint}) = ${H} / ${Ltot}   →   h = ?`,
                 answer: hPoint,
                 unit:'m',
                 tol: 0.06,
-                feedbackOk:`Corretto! h = H · l / L = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
-                feedbackKo:`h = H · l / L = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
+                feedbackOk:`Corretto! h = H·(L−l)/L = ${H}×${Ltot-lPoint}/${Ltot} = <strong>${hPoint} m</strong>`,
+                feedbackKo:`h = H·(L−l)/L = ${H}×${Ltot-lPoint}/${Ltot} = <strong>${hPoint} m</strong>`,
             },
             step2:{
                 label:'2. Calcola l\'energia potenziale gravitazionale in P',
@@ -346,7 +347,8 @@ const builders = [
         const B=round2(Math.sqrt(Ltot*Ltot - H*H));
         const m=rndStep(0.5,4,0.5);
         const lPoint=rndStep(2, Ltot-2, 1);
-        const hPoint=round2(H*lPoint/Ltot);
+        // h = altezza di P dal suolo: triangolo simile con ipotenusa (L-l)
+        const hPoint=round2(H*(Ltot-lPoint)/Ltot);
         const Ep0=round2(m*G*H);
         const EpP=round2(m*G*hPoint);
         const EcP=round2(Ep0 - EpP);
@@ -364,13 +366,13 @@ const builders = [
             ],
             step1:{
                 label:'1. Proporzione: trova l\'altezza h nel punto P',
-                hint:`I triangoli sono simili: h / l = H / L.\nTrova l'altezza h corrente della pallina.`,
-                formula:`h / ${lPoint} = ${H} / ${Ltot}   →   h = ?`,
+                hint:`P è a ${lPoint} m dal vertice, quindi la parte di piano rimanente è (L − l) = ${Ltot-lPoint} m.\nIl triangolo da P al basso è simile al triangolo totale:\n\nh / (L−l) = H / L`,
+                formula:`h / (${Ltot}−${lPoint}) = ${H} / ${Ltot}   →   h = ?`,
                 answer: hPoint,
                 unit:'m',
                 tol: 0.06,
-                feedbackOk:`Corretto! h = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
-                feedbackKo:`h = H · l / L = ${H} × ${lPoint} / ${Ltot} = <strong>${hPoint} m</strong>`,
+                feedbackOk:`Corretto! h = H·(L−l)/L = ${H}×${Ltot-lPoint}/${Ltot} = <strong>${hPoint} m</strong>`,
+                feedbackKo:`h = H·(L−l)/L = ${H}×${Ltot-lPoint}/${Ltot} = <strong>${hPoint} m</strong>`,
             },
             step2:{
                 label:'2. Conservazione dell\'energia → calcola Ec in P',
@@ -392,7 +394,8 @@ const builders = [
         const B=round2(Math.sqrt(Ltot*Ltot - H*H));
         const m=rndStep(0.5,3,0.5);
         const lPoint=rndStep(2, Ltot-2, 1);
-        const hPoint=round2(H*lPoint/Ltot);
+        // h = altezza di P dal suolo: triangolo simile con ipotenusa (L-l)
+        const hPoint=round2(H*(Ltot-lPoint)/Ltot);
         const Ep0=round2(m*G*H);
         const EpP=round2(m*G*hPoint);
         const EcP=round2(Ep0-EpP);
@@ -412,8 +415,8 @@ const builders = [
             ],
             step1:{
                 label:'1. Proporzione: trova h nel punto P, poi calcola Ec',
-                hint:`Prima ricava h con la proporzione h / l = H / L.\nPoi usa la conservazione: Ec = Ep₀ − Ep_P = m·g·H − m·g·h\n\nEp₀ = ${Ep0} J &nbsp;&nbsp; Ep_P = m·g·h`,
-                formula:`h = H · l / L = ${H} · ${lPoint} / ${Ltot}  →  Ec = ?`,
+                hint:`La parte di piano rimanente è (L − l) = ${Ltot-lPoint} m. Il triangolo da P al basso è simile al totale:\nh / (L−l) = H / L → h = H·(L−l)/L\nPoi usa la conservazione: Ec = Ep₀ − Ep_P = m·g·H − m·g·h\n\nEp₀ = ${Ep0} J &nbsp;&nbsp; Ep_P = m·g·h`,
+                formula:`h = H·(L−l)/L = ${H}·${Ltot-lPoint}/${Ltot}  →  Ec = ?`,
                 answer: EcP,
                 unit:'J',
                 tol: round2(Math.max(EcP*0.02,0.1)),
@@ -440,7 +443,8 @@ const builders = [
         const L=round2(Math.sqrt(H*H+B*B));
         const m=rndStep(0.5,4,0.5);
         const lPoint=rndStep(2, Math.floor(L)-1, 1);
-        const hPoint=round2(H*lPoint/L);
+        // h = altezza di P dal suolo: triangolo simile con ipotenusa (L-l)
+        const hPoint=round2(H*(L-lPoint)/L);
         const Ep=round2(m*G*hPoint);
         return {
             emoji:'📐', tipo:'B1',
@@ -466,7 +470,7 @@ const builders = [
             },
             step2:{
                 label:'2. Proporzione → altezza h, poi Ep',
-                hint:`Ora hai L = ${L} m. Con la proporzione h / l = H / L trovi h, poi calcoli Ep = m · g · h.\n\nh = H · l / L = ${H} × ${lPoint} / ${L} = ${hPoint} m`,
+                hint:`Ora hai L = ${L} m. La parte di piano rimanente da P al basso è (L − l) = ${L}−${lPoint} = ${round2(L-lPoint)} m.\nIl triangolo da P al basso è simile al totale: h / (L−l) = H / L\n\nh = H·(L−l)/L = ${H}×${round2(L-lPoint)}/${L} = ${hPoint} m`,
                 formula:`Ep = ${m} · 10 · ${hPoint}  = ?`,
                 answer: Ep,
                 unit:'J',
@@ -474,7 +478,7 @@ const builders = [
                 feedbackOk:`Esatto! h = ${hPoint} m → Ep = ${m} × 10 × ${hPoint} = <strong>${Ep} J</strong>`,
                 feedbackKo:`h = ${hPoint} m, Ep = m·g·h = ${m}×10×${hPoint} = <strong>${Ep} J</strong>`,
             },
-            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true },
+            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true, hideL:true },
         };
     },
 
@@ -484,7 +488,8 @@ const builders = [
         const B=round2(Math.sqrt(L*L-H*H));
         const m=rndStep(0.5,4,0.5);
         const lPoint=rndStep(2, L-2, 1);
-        const hPoint=round2(H*lPoint/L);
+        // h = altezza di P dal suolo: triangolo simile con ipotenusa (L-l)
+        const hPoint=round2(H*(L-lPoint)/L);
         const Ep0=round2(m*G*H);
         const EpP=round2(m*G*hPoint);
         const EcP=round2(Ep0-EpP);
@@ -512,7 +517,7 @@ const builders = [
             },
             step2:{
                 label:'2. Conservazione dell\'energia → Ec nel punto P',
-                hint:`h = H · l / L = ${H}×${lPoint}/${L} = ${hPoint} m\nEp₀ = m·g·H = ${Ep0} J\nEp_P = m·g·h = ${EpP} J\n\n<strong>Ec = Ep₀ − Ep_P</strong>`,
+                hint:`La parte di piano rimanente è (L−l) = ${L}−${lPoint} = ${L-lPoint} m.\nh = H·(L−l)/L = ${H}×${L-lPoint}/${L} = ${hPoint} m\nEp₀ = m·g·H = ${Ep0} J\nEp_P = m·g·h = ${EpP} J\n\n<strong>Ec = Ep₀ − Ep_P</strong>`,
                 formula:`Ec = ${Ep0} − ${EpP}  = ?`,
                 answer: EcP,
                 unit:'J',
@@ -564,7 +569,7 @@ const builders = [
                 feedbackOk:`Esatto! v = √(${round2(2*Ep0/m)}) = <strong>${v} m/s</strong>`,
                 feedbackKo:`v = √(2·Ep₀/m) = √(${round2(2*Ep0/m)}) = <strong>${v} m/s</strong>`,
             },
-            svgData:{ H, L, B, hPoint:0, lPoint:L, showLpoint:false },
+            svgData:{ H, L, B, hPoint:0, lPoint:L, showLpoint:false, hideL:true },
         };
     },
 
@@ -593,7 +598,7 @@ const builders = [
             ],
             step1:{
                 label:'1. Pitagora → L, poi altezza a metà e Ec nel punto',
-                hint:`L = √(B² + H²) = √(${B*B}+${H*H}) = ${L} m\nA metà piano: l = L/2, e per la proporzione h = H/2 = ${hPoint} m.\nEp₀ = m·g·H = ${Ep0} J &nbsp;&nbsp; Ep_metà = m·g·${hPoint} = ${EpP} J\n<strong>Ec = Ep₀ − Ep_metà</strong>`,
+                hint:`L = √(B² + H²) = √(${B*B}+${H*H}) = ${L} m\nA metà piano: l = L/2, quindi la parte rimanente è anche L/2.\nPer la proporzione h/(L−l) = H/L → h = H/2 = ${hPoint} m.\nEp₀ = m·g·H = ${Ep0} J &nbsp;&nbsp; Ep_metà = m·g·${hPoint} = ${EpP} J\n<strong>Ec = Ep₀ − Ep_metà</strong>`,
                 formula:`Ec = ${Ep0} − ${EpP}  = ?`,
                 answer: EcP,
                 unit:'J',
@@ -611,7 +616,7 @@ const builders = [
                 feedbackOk:`Esatto! v = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
                 feedbackKo:`v = √(2·Ec/m) = √(${round2(2*EcP/m)}) = <strong>${v} m/s</strong>`,
             },
-            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true },
+            svgData:{ H, L, B, hPoint, lPoint, showLpoint:true, hideL:true },
         };
     },
 
@@ -623,7 +628,8 @@ const builders = [
         // punto a 1/3 o 2/3 del percorso
         const frac=Math.random()<0.5 ? 1/3 : 2/3;
         const lPoint=round2(Ltot*frac);
-        const hPoint=round2(H*frac);
+        // h = altezza di P dal suolo: triangolo simile con ipotenusa (L-l)
+        const hPoint=round2(H*(Ltot-lPoint)/Ltot);
         const Ep0=round2(m*G*H);
         const EpP=round2(m*G*hPoint);
         const EcP=round2(Ep0-EpP);
@@ -643,7 +649,7 @@ const builders = [
             ],
             step1:{
                 label:`1. Proporzione: trova h a ${fracLabel} del piano, poi Ec`,
-                hint:`h / l = H / L → h = H · l / L = ${H} × ${lPoint} / ${Ltot} = ${hPoint} m\nEp₀ = m·g·H = ${Ep0} J\nEp_P = m·g·h = ${EpP} J\n<strong>Ec = Ep₀ − Ep_P</strong>`,
+                hint:`La parte di piano rimanente è (L−l) = ${Ltot}−${lPoint} = ${round2(Ltot-lPoint)} m.\nIl triangolo da P al basso è simile al totale: h/(L−l) = H/L\nh = H·(L−l)/L = ${H}×${round2(Ltot-lPoint)}/${Ltot} = ${hPoint} m\nEp₀ = m·g·H = ${Ep0} J\nEp_P = m·g·h = ${EpP} J\n<strong>Ec = Ep₀ − Ep_P</strong>`,
                 formula:`Ec = ${Ep0} − ${EpP}  = ?`,
                 answer: EcP,
                 unit:'J',
@@ -724,10 +730,12 @@ function drawSVG(sd) {
     svgEl('line',{x1:ox,y1:by_,x2:ox+bw,y2:by_,stroke:'#4a3020','stroke-width':1.8,'stroke-dasharray':'4,3'});
     svgEl('text',{x:ox+bw/2,y:by_+14,fill:'#4a3020','font-size':'13','font-family':'Courier Prime, monospace','font-weight':'bold','text-anchor':'middle'},`B=${sd.B}m`);
 
-    // Etichetta L lungo l'obliqua
-    const lmx=(tx+ox+bw)/2+18, lmy=(ty+oy)/2-8;
-    const lVal = typeof sd.L==='number'?`L=${sd.L}m`:'L=?';
-    svgEl('text',{x:lmx,y:lmy,fill:'#654321','font-size':'12','font-family':'Courier Prime, monospace','font-weight':'bold','text-anchor':'start'},lVal);
+    // Etichetta L lungo l'obliqua (nascosta se L è la grandezza da trovare)
+    if(!sd.hideL) {
+        const lmx=(tx+ox+bw)/2+18, lmy=(ty+oy)/2-8;
+        const lVal = typeof sd.L==='number'?`L=${sd.L}m`:'L=?';
+        svgEl('text',{x:lmx,y:lmy,fill:'#654321','font-size':'12','font-family':'Courier Prime, monospace','font-weight':'bold','text-anchor':'start'},lVal);
+    }
 
     // === PALLINA in cima ===
     const ballR=12;
